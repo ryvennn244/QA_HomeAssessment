@@ -26,14 +26,14 @@
 > Bandingkan `O01–O03` dengan requirement, beri verdict tiap observasi (`sesuai`, `penyimpangan`, atau `belum cukup bukti`) dengan alasan singkat, lalu tulis dua bug report terpisah dari penyimpangan yang ditemukan berdasarkan rekaman packet (bukan pengujian sendiri), lengkap dengan judul, build/lingkungan, prasyarat/fixture, input persis termasuk spasi, langkah reproduksi, expected vs actual, requirement/bukti, dampak, dan batas reproduksi. Jangan memecah satu rangkaian gejala menjadi banyak bug.
 
 #### Respons (AI)
-**1. Perbandingan Observasi (`O01–O03`) dengan Requirement**
+**3. Perbandingan Observasi (`O01–O03`) dengan Requirement**
 | Observasi | Input & Kondisi Awal | Perilaku yang Diharapkan (Requirement) | Hasil Aktual dalam Rekaman | Verdict | Alasan Singkat |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **O01** | Fixture: `FX-A` (WS-A, sisa 8, record `[]`)<br>Kode: `P002`<br>Jumlah: `5` | **RQ02 & RQ05:** Nilai bulat `5` termasuk batas atas valid (1–5) dan $\le$ sisa kursi (8). Reservasi wajib diterima, menghasilkan 1 record aktif baru dengan ID unik, dan mengurangi sisa kursi menjadi `3`. | Ditolak dengan pesan *"Jumlah hanya boleh 1 sampai 4."*; konfirmasi berhasil: *Tidak*; sisa kursi tetap `8`; record aktif `[]`. | **Penyimpangan** | Sistem menolak nilai batas atas valid (`5`) yang diizinkan oleh RQ02 dan gagal memproses pemesanan sesuai RQ05. |
 | **O02** | Fixture: `FX-B` (WS-A, sisa 7, ada `B001 \| P001 \| 1`)<br>Kode: `' p001 '` (1 spasi awal & akhir, huruf kecil)<br>Jumlah: `2` | **RQ01, RQ04 & RQ06:** Input `' p001 '` dinormalisasi menjadi `P001` (trim spasi awal/akhir + kapital), lalu terdeteksi duplikat dengan `B001` pada `WS-A`. Permintaan wajib ditolak tanpa menambah record atau mengurangi sisa kursi (`7`). | Diterima dengan pesan *"Reservasi B002 berhasil, 2 kursi."*; konfirmasi berhasil: *Ya*; sisa kursi berkurang menjadi `5`; record baru tercatat dengan kode mentah `' p001 '`. | **Penyimpangan** | Sistem gagal menormalisasi kode peserta (RQ01) dan meloloskan reservasi ganda untuk kode ternormalisasi yang sama pada satu workshop (RQ04). |
 | **O03** | Fixture: `FX-C` (WS-A, sisa 2, ada `B003` & `B004` total 6 kursi)<br>Kode: `P002`<br>Jumlah: `3` | **RQ03 & RQ06:** Jumlah `3` melebihi sisa kursi (`2`). Permintaan wajib ditolak dengan pesan alasan relevan; konfirmasi berhasil tidak tampil; sisa kursi tetap `2` (tidak negatif); record tidak bertambah. | Ditolak dengan pesan *"Kursi tidak mencukupi, tersisa 2."*; konfirmasi berhasil: *Tidak*; sisa kursi tetap `2`; record aktif tetap 2 record (`B003`, `B004`). | **Sesuai** | Penolakan jumlah yang melebihi sisa kursi (`3 > 2`) beserta penjagaan state (sisa kursi dan daftar record tidak berubah) sepenuhnya memenuhi RQ03 dan RQ06. |
 
-**2. Laporan Bug (Bug Reports)**
+**4. Laporan Bug (Bug Reports)**
 * **BUG-01: Validasi jumlah kursi menolak input batas atas valid `5` pada workshop `WS-A`**
   * **Build / Lingkungan:** Build `QA-rc1` | Perangkat Desktop | Browser Chromium `128.0` | Viewport `1366×768` (lingkungan simulasi sintetis R01)
   * **Prasyarat / Fixture:** Reset state ke `FX-A` — Workshop `WS-A`, kapasitas `8` kursi, sisa kursi `8`, daftar record aktif kosong (`[]`).
@@ -70,7 +70,7 @@
 
 ---
 
-### Bagian 4: Menentukan Severity dan Priority Sementara
+### Bagian 5: Menentukan Severity dan Priority Sementara
 #### Prompt (User)
 > Untuk dua bug report tersebut, usulkan severity dan priority sementara secara terpisah berdasarkan skala latihan, jelaskan dampak fungsi/data, urutan penanganan, dan satu informasi tambahan yang dapat mengubah priority.
 
